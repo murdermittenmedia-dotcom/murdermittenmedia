@@ -10,6 +10,16 @@ html[data-review-overlay="true"] #root {
   overflow: hidden;
 }
 
+/* Standalone CEF sources do not load the site's Tailwind 4 reset or color tokens. */
+.review-overlay-canvas,
+.review-overlay-canvas *,
+.review-overlay-canvas *::before,
+.review-overlay-canvas *::after {
+  box-sizing: border-box;
+}
+.review-overlay-canvas svg { display: block; vertical-align: middle; }
+.review-overlay-canvas img { display: block; max-width: 100%; }
+
 .review-overlay-canvas {
   width: 100%;
   min-height: 100vh;
@@ -21,6 +31,8 @@ html[data-review-overlay="true"] #root {
   color: #fff;
   background: transparent;
   font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
 }
 .review-overlay-strip {
   width: 100%;

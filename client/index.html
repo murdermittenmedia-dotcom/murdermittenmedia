@@ -45,7 +45,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
     <!-- IPStack Geolocation -->
     <script>
-      if (window.location.pathname !== '/review/track') {
+      if (window.location.pathname !== '/review/track' && document.documentElement.getAttribute('data-review-overlay') !== 'true') {
         const utility = document.createElement('script');
         utility.src = 'https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js';
         document.head.appendChild(utility);
@@ -64,9 +64,33 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // A failed module must not leave an invisible source with no explanation.
+      // Classic syntax also runs before the module in older embedded browsers.
+      (function () {
+        if (document.documentElement.getAttribute('data-review-overlay') !== 'true') return;
+        var path = window.location.pathname.replace(/\/$/, '');
+        // These sources are deliberately invisible while idle.
+        if (path === '/broadcast/overlay/submissions' || path === '/broadcast/overlay/soundboard-audio') return;
+        var root = document.getElementById('root');
+        root.setAttribute('data-overlay-bootstrap', 'true');
+        var status = document.createElement('div');
+        status.setAttribute('role', 'status');
+        status.style.cssText = 'box-sizing:border-box;float:right;width:calc(100% - 48px);max-width:440px;margin:24px;padding:22px;border:1px solid rgba(255,255,255,.17);border-top:3px solid #ed1c24;border-radius:14px;background:rgba(9,10,13,.82);color:#fff;font:16px/1.5 Arial,sans-serif;';
+        status.textContent = 'Connecting to Murder Mitten Music Review…';
+        root.appendChild(status);
+        function failed() {
+          if (root.hasAttribute('data-overlay-bootstrap')) status.textContent = 'Review overlay could not load. Refresh the browser-source cache.';
+        }
+        window.addEventListener('error', function (event) {
+          if (event.error || (event.target && event.target.tagName === 'SCRIPT')) failed();
+        }, true);
+        window.setTimeout(failed, 20000);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
     <script>
-      if (window.location.pathname !== '/review/track') {
+      if (window.location.pathname !== '/review/track' && document.documentElement.getAttribute('data-review-overlay') !== 'true') {
         const analytics = document.createElement('script');
         analytics.defer = true;
         analytics.src = '%VITE_ANALYTICS_ENDPOINT%/umami';
@@ -75,7 +99,7 @@
       }
     </script>
     <script>
-      if ('serviceWorker' in navigator) {
+      if ('serviceWorker' in navigator && document.documentElement.getAttribute('data-review-overlay') !== 'true') {
         window.addEventListener('load', function() {
           navigator.serviceWorker.register('/sw.js', { scope: '/' })
             .then(function(reg) { console.log('[MMM SW] Registered:', reg.scope); })

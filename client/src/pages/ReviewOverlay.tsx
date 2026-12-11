@@ -14,7 +14,7 @@ import {
   reviewActivityText,
   type ReviewLiveEvent,
 } from "@shared/review-studio";
-import "./review-overlay.css?studio=v1";
+import "./review-overlay.css?studio=v2";
 
 const LOGO = "/manus-storage/mmm_logo_8689da6b.png";
 export const REVIEW_OVERLAY_ACTIVITY_MS = 5_000;

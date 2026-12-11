@@ -4,9 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { httpBatchLink, TRPCClientError } from "@trpc/client";
 import { createRoot } from "react-dom/client";
 import superjson from "superjson";
-import App from "./App";
 import { getLoginUrl } from "./const";
-import "./index.css";
 
 const queryClient = new QueryClient();
 
@@ -53,10 +51,34 @@ const trpcClient = trpc.createClient({
   ],
 });
 
-createRoot(document.getElementById("root")!).render(
-  <trpc.Provider client={trpcClient} queryClient={queryClient}>
-    <QueryClientProvider client={queryClient}>
-      <App />
-    </QueryClientProvider>
-  </trpc.Provider>
-);
+const isOverlaySource = window.location.pathname === "/broadcast/overlay" ||
+  window.location.pathname.startsWith("/broadcast/overlay/");
+
+async function startApp() {
+  // Do not even evaluate the site's RTC/media/editorial dependencies in CEF.
+  // A render-only branch inside App is too late to isolate their module startup.
+  const { default: App } = isOverlaySource
+    ? await import("./pages/ReviewOverlayApp")
+    : (await Promise.all([import("./App"), import("./index.css")]))[0];
+  const root = document.getElementById("root")!;
+  delete root.dataset.overlayBootstrap;
+  createRoot(root).render(
+    <trpc.Provider client={trpcClient} queryClient={queryClient}>
+      <QueryClientProvider client={queryClient}>
+        <App />
+      </QueryClientProvider>
+    </trpc.Provider>
+  );
+}
+
+void startApp().catch(error => {
+  console.error("[App startup error]", error);
+  const root = document.getElementById("root")!;
+  if (isOverlaySource) {
+    // Keep the first-paint card if a module/asset fails before React can mount.
+    const status = root.querySelector('[role="status"]');
+    if (status) status.textContent = "Review overlay could not load. Refresh the browser-source cache.";
+  } else {
+    root.textContent = "The page could not load. Please refresh.";
+  }
+});

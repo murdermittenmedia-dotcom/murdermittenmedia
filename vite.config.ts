@@ -167,6 +167,9 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
+    // Browser-source CEF engines can lag behind desktop Chrome/TikTok Studio.
+    // Lower private methods/optional chaining instead of relying on Vite's modern default.
+    target: "chrome79",
   },
   server: {
     host: true,
