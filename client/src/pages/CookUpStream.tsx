@@ -31,6 +31,7 @@ import {
 } from "@livekit/components-react";
 import "@livekit/components-styles";
 import { Track, LocalTrack, LocalVideoTrack, LocalAudioTrack, createLocalTracks, VideoPresets } from "livekit-client";
+import { getStudioSessionOverlayPath } from "@shared/studio-overlay";
 
 // ── Gift emoji map ────────────────────────────────────────────
 const GIFT_EMOJIS: Record<string, string> = {
@@ -696,6 +697,10 @@ export default function CookUpStream() {
   const currentRtmpUrl = stream?.rtmpUrl ?? "";
   const currentRtmpKey = stream?.rtmpKey ?? "";
   const currentIngressId = (stream as any)?.ingressId ?? null;
+  const studioOverlayPath = getStudioSessionOverlayPath(streamId);
+  const studioOverlayUrl = typeof window !== "undefined"
+    ? `${window.location.origin}${studioOverlayPath}`
+    : studioOverlayPath;
 
   // ── Ingress status polling (every 10s while OBS panel is open) ──
   const { data: ingressStatusData, refetch: refetchIngressStatus } = trpc.live.ingressStatus.useQuery(
@@ -851,6 +856,27 @@ export default function CookUpStream() {
           {/* Streamer settings panel */}
           {showSettings && isStreamer && (
             <div className="bg-[#111] border-b border-white/10 px-4 py-4 space-y-4">
+              <div className="rounded-lg border border-red-500/25 bg-red-500/[0.04] p-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-red-300">Live studio overlay</p>
+                    <p className="mt-1 text-xs leading-relaxed text-white/45">Add this transparent browser source to OBS, Streamlabs, or TikTok Studio. It shows the artist name from this launch, session title, live state, and viewers.</p>
+                  </div>
+                  <Radio className="mt-0.5 h-4 w-4 shrink-0 text-red-400" aria-hidden="true" />
+                </div>
+                <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                  <code className="min-w-0 flex-1 truncate rounded-md border border-white/10 bg-black/25 px-2.5 py-2 text-[10px] text-white/65" title={studioOverlayUrl}>{studioOverlayUrl}</code>
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => navigator.clipboard.writeText(studioOverlayUrl).then(() => toast.success("Studio overlay link copied"), () => toast.error("Could not copy the overlay link"))}
+                    className="shrink-0 bg-red-600 text-xs text-white hover:bg-red-700"
+                  >
+                    <Copy className="mr-1.5 h-3 w-3" /> Copy link
+                  </Button>
+                </div>
+                <a href={studioOverlayPath} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex text-[10px] text-white/45 hover:text-white">Open overlay source ↗</a>
+              </div>
               {/* Audio quality */}
               <div>
                 <p className="text-white/40 text-xs uppercase tracking-widest mb-2">Audio Quality</p>

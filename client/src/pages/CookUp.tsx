@@ -18,6 +18,7 @@ const LOGO = "/manus-storage/mmm_logo_8689da6b.png";
 export type LiveStream = {
   id: number;
   title: string;
+  artistName?: string | null;
   thumbnailUrl?: string | null;
   viewerCount: number;
   totalGiftCoins: number;
@@ -29,6 +30,7 @@ export default function LiveCookUp() {
   const [, navigate] = useLocation();
   const [showGoLive, setShowGoLive] = useState(false);
   const [streamTitle, setStreamTitle] = useState("");
+  const [artistName, setArtistName] = useState("");
   const [creating, setCreating] = useState(false);
 
   const { data: streams, refetch } = trpc.live.list.useQuery(undefined, { refetchInterval: 10000 });
@@ -49,7 +51,7 @@ export default function LiveCookUp() {
   const handleGoLive = () => {
     if (!streamTitle.trim()) { toast.error("Enter a stream title"); return; }
     setCreating(true);
-    createMutation.mutate({ title: streamTitle.trim() });
+    createMutation.mutate({ title: streamTitle.trim(), artistName: artistName.trim() || undefined });
   };
 
   return (
@@ -111,7 +113,7 @@ export default function LiveCookUp() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
           <div className="bg-[#111] border border-white/10 rounded-xl p-6 w-full max-w-md mx-4">
             <h2 className="font-['Anton'] text-xl mb-1">START YOUR STREAM</h2>
-            <p className="text-white/40 text-sm mb-4">Give your session a name. You can stream from your browser camera or use OBS/Streamlabs with the RTMP key provided.</p>
+            <p className="text-white/40 text-sm mb-4">Name the session and, if you are recording an artist, add their name for the live studio overlay. You can stream from your browser camera or use OBS/Streamlabs with the RTMP key provided.</p>
             <Input
               placeholder="e.g. Late Night Beat Session, Freestyle Friday..."
               value={streamTitle}
@@ -119,6 +121,14 @@ export default function LiveCookUp() {
               onKeyDown={(e) => e.key === "Enter" && handleGoLive()}
               className="bg-white/5 border-white/20 text-white placeholder:text-white/30 mb-4"
               maxLength={100}
+            />
+            <Input
+              placeholder="Recording artist name (optional)"
+              value={artistName}
+              onChange={(e) => setArtistName(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleGoLive()}
+              className="bg-white/5 border-white/20 text-white placeholder:text-white/30 mb-4"
+              maxLength={128}
             />
             <div className="flex gap-3">
               <Button
@@ -179,7 +189,7 @@ export default function LiveCookUp() {
 }
 
 export function LiveThumbnailCard({ stream }: { stream: LiveStream }) {
-  const displayName = stream.streamer?.artistName || stream.streamer?.name || "Unknown Artist";
+  const displayName = stream.artistName || stream.streamer?.artistName || stream.streamer?.name || "Unknown Artist";
   const initials = displayName.slice(0, 2).toUpperCase();
 
   return (

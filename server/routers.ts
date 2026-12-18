@@ -4048,7 +4048,7 @@ export const appRouter = router({
 
     // Create a new live stream session
     create: protectedProcedure
-      .input(z.object({ title: z.string().min(1).max(256) }))
+      .input(z.object({ title: z.string().min(1).max(256), artistName: z.string().max(128).optional() }))
       .mutation(async ({ ctx, input }) => {
         const db = await getDb();
         if (!db) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
@@ -4091,6 +4091,7 @@ export const appRouter = router({
         const [result] = await db.insert(liveStreams).values({
           userId: ctx.user.id,
           title: input.title,
+          artistName: input.artistName?.trim() || null,
           livekitRoomName: roomName,
           ingressId: ingressDetails.ingressId,
           rtmpUrl: ingressDetails.url,        // LiveKit-issued URL (never manually built)

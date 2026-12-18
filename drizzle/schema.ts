@@ -664,6 +664,7 @@ export const liveStreams = mysqlTable("live_streams", {
   id: int("id").autoincrement().primaryKey(),
   userId: int("userId").notNull(),
   title: varchar("title", { length: 256 }).notNull(),
+  artistName: varchar("artistName", { length: 128 }),
   status: mysqlEnum("status", ["live", "ended"]).default("live").notNull(),
   // LiveKit room info
   livekitRoomName: varchar("livekitRoomName", { length: 128 }).notNull(),

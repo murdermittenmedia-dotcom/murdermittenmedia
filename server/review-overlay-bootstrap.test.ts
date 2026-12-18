@@ -92,6 +92,15 @@ describe("Streamlabs overlay bootstrap", () => {
     }
   );
 
+  it("shows the same transparent connecting card for a studio-session source", () => {
+    const { root, documentElement, head } = runDocument("/broadcast/studio-overlay/42");
+    expect(documentElement.getAttribute("data-studio-overlay")).toBe("true");
+    expect(root.children).toHaveLength(1);
+    expect(root.children[0].textContent).toContain("live studio session");
+    expect(root.children[0].style.cssText).toContain("background:rgba(");
+    expect(head.children).toHaveLength(0);
+  });
+
   it("leaves ordinary site analytics and PWA registration available", () => {
     const { root, head, listeners } = runDocument("/");
     expect(root.children).toHaveLength(0);

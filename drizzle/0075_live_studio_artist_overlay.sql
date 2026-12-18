@@ -1,0 +1,1 @@
+ALTER TABLE `live_streams` ADD `artistName` varchar(128);

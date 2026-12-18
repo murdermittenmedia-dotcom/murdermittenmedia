@@ -51,14 +51,17 @@ const trpcClient = trpc.createClient({
   ],
 });
 
-const isOverlaySource = window.location.pathname === "/broadcast/overlay" ||
+const isReviewOverlaySource = window.location.pathname === "/broadcast/overlay" ||
   window.location.pathname.startsWith("/broadcast/overlay/");
+const isStudioSessionOverlaySource = window.location.pathname.startsWith("/broadcast/studio-overlay/");
 
 async function startApp() {
   // Do not even evaluate the site's RTC/media/editorial dependencies in CEF.
   // A render-only branch inside App is too late to isolate their module startup.
-  const { default: App } = isOverlaySource
+  const { default: App } = isReviewOverlaySource
     ? await import("./pages/ReviewOverlayApp")
+    : isStudioSessionOverlaySource
+      ? await import("./pages/StudioSessionOverlayApp")
     : (await Promise.all([import("./App"), import("./index.css")]))[0];
   const root = document.getElementById("root")!;
   delete root.dataset.overlayBootstrap;
@@ -74,10 +77,10 @@ async function startApp() {
 void startApp().catch(error => {
   console.error("[App startup error]", error);
   const root = document.getElementById("root")!;
-  if (isOverlaySource) {
+  if (isReviewOverlaySource || isStudioSessionOverlaySource) {
     // Keep the first-paint card if a module/asset fails before React can mount.
     const status = root.querySelector('[role="status"]');
-    if (status) status.textContent = "Review overlay could not load. Refresh the browser-source cache.";
+    if (status) status.textContent = "Studio overlay could not load. Refresh the browser-source cache.";
   } else {
     root.textContent = "The page could not load. Please refresh.";
   }

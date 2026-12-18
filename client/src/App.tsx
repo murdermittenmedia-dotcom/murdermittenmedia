@@ -20,6 +20,7 @@ import MusicReview from "./pages/MusicReview";
 import ReviewTracking from "./pages/ReviewTracking";
 import BroadcastReview from "./pages/BroadcastReview";
 import ReviewOverlay from "./pages/ReviewOverlay";
+import StudioSessionOverlay from "./pages/StudioSessionOverlay";
 import ReviewSoundboardAudio from "./pages/ReviewSoundboardAudio";
 import { REVIEW_SOURCE_PATHS } from "@shared/review-studio";
 import BroadcastRadio from "./pages/BroadcastRadio";
@@ -105,6 +106,7 @@ function Router() {
       <Route path={"/mic"} component={MurderMittenMic} />
       <Route path={"/podcast"} component={MeetingWithTheMitten} />
       <Route path={"/broadcast/overlay"} component={ReviewOverlay} />
+      <Route path={"/broadcast/studio-overlay/:id"} component={StudioSessionOverlay} />
       <Route path={"/broadcast/obs"} component={BroadcastReview} />
       <Route path={"/broadcast/review"} component={BroadcastReview} />
       <Route path={"/broadcast/radio"} component={BroadcastRadio} />
