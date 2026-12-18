@@ -14,11 +14,18 @@ describe("public article link widgets", () => {
     expect(source).toContain('href={link.url}');
   });
 
+  it("renders labeled artist cards with artwork and grouped players", () => {
+    expect(source).toContain("function ArtistCatalogCards");
+    expect(source).toContain("artistLabelFromLink");
+    expect(source).toContain("link.artworkUrl");
+    expect(source).toContain("Play the release or jump to the artist’s socials");
+  });
+
   it("places the article body before catalog media and offsets the fixed menu", () => {
     expect(source).toContain("pt-24 pb-24 md:pt-28");
     expect(source).toContain("object-contain");
-    expect(source.indexOf("<ArticleBody")).toBeLessThan(source.indexOf("<CatalogEmbeds links={catalogLinks} />"));
-    expect(source).not.toContain("<CatalogEmbeds links={catalogLinks} />\n            <div className=\"my-10");
+    expect(source.indexOf("<ArticleBody")).toBeLessThan(source.indexOf("<ArtistCatalogCards links={catalogLinks} />"));
+    expect(source).not.toContain("<ArtistCatalogCards links={catalogLinks} />\n            <div className=\"my-10");
     expect(source).not.toContain("article.caption && <p className=\"mt-6 border-l-2");
   });
 });

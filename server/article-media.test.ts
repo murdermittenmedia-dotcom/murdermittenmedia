@@ -27,6 +27,13 @@ describe("article catalog media", () => {
     expect(links[1]).toMatchObject({ platform: "website", category: "link", url: "https://example.com/not-a-player" });
   });
 
+  it("preserves optional artwork for artist-specific cards", () => {
+    const links = normalizeArticleCatalogLinks([
+      { url: "https://music.apple.com/us/album/project/123", label: "HomeAlone D Rock — Apple Music", artworkUrl: "https://images.example.com/homealone.jpg" },
+    ]);
+    expect(links[0]).toMatchObject({ label: "HomeAlone D Rock — Apple Music", artworkUrl: "https://images.example.com/homealone.jpg", category: "player" });
+  });
+
   it("keeps socials and arbitrary music links instead of discarding them", () => {
     const links = normalizeArticleCatalogLinks([
       { url: "https://instagram.com/9000rondae", label: "Instagram" },
@@ -71,5 +78,14 @@ MICHAEL BLACKSON (Official Video): https://www.youtube.com/watch?v=7HLFhigwfgM`;
     expect(normalized.filter(link => link.category === "social")).toHaveLength(2);
     expect(normalized.find(link => link.label === "YouTube")).toMatchObject({ platform: "youtube", category: "link" });
     expect(normalized.find(link => link.label === "CHRIS ROCC (Official Video)")?.embedUrl).toBe("https://www.youtube.com/embed/v9rq9Ug6gfA");
+  });
+
+  it("accepts both label-first and URL-first pipe formats", () => {
+    const parsed = parsePastedArticleLinks(`HomeAlone D Rock - Apple Music | https://music.apple.com/us/album/quiet-kid-ep/6819684568
+https://instagram.com/homealone_drock | HomeAlone D Rock - Instagram`);
+    expect(parsed).toEqual([
+      { label: "HomeAlone D Rock - Apple Music", url: "https://music.apple.com/us/album/quiet-kid-ep/6819684568" },
+      { label: "HomeAlone D Rock - Instagram", url: "https://instagram.com/homealone_drock" },
+    ]);
   });
 });

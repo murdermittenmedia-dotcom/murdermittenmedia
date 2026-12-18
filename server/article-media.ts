@@ -17,6 +17,7 @@ export type ArticleCatalogLink = {
   url: string;
   platform: ArticleLinkPlatform;
   label: string;
+  artworkUrl?: string;
   embedUrl?: string;
   category: "player" | "social" | "link";
 };
@@ -54,7 +55,7 @@ function hostPlatform(host: string): ArticleLinkPlatform | null {
   return "website";
 }
 
-export function normalizeArticleCatalogLinks(input: Array<{ url: string; label?: string }>): ArticleCatalogLink[] {
+export function normalizeArticleCatalogLinks(input: Array<{ url: string; label?: string; artworkUrl?: string }>): ArticleCatalogLink[] {
   return input.flatMap<ArticleCatalogLink>((item, index) => {
     try {
       const parsed = new URL(item.url.trim());
@@ -63,24 +64,27 @@ export function normalizeArticleCatalogLinks(input: Array<{ url: string; label?:
       const platform = hostPlatform(host);
       if (!platform) return [];
       const label = item.label?.trim() || defaultLabel(platform, index);
+      const artworkUrl = typeof item.artworkUrl === "string" && /^https?:\/\//i.test(item.artworkUrl)
+        ? item.artworkUrl.trim().slice(0, 512)
+        : undefined;
 
       if (platform === "spotify") {
         const path = parsed.hostname === "spotify.link" ? "" : parsed.pathname.replace(/^\//, "");
-        return [{ url: parsed.toString(), platform, label, category: "player", ...(path ? { embedUrl: `https://open.spotify.com/embed/${path}` } : {}) }];
+        return [{ url: parsed.toString(), platform, label, category: "player", ...(artworkUrl ? { artworkUrl } : {}), ...(path ? { embedUrl: `https://open.spotify.com/embed/${path}` } : {}) }];
       }
       if (platform === "apple") {
         const path = parsed.pathname.replace(/^\//, "");
-        return [{ url: parsed.toString(), platform, label, category: "player", ...(path ? { embedUrl: `https://embed.music.apple.com/${path}${parsed.search}` } : {}) }];
+        return [{ url: parsed.toString(), platform, label, category: "player", ...(artworkUrl ? { artworkUrl } : {}), ...(path ? { embedUrl: `https://embed.music.apple.com/${path}${parsed.search}` } : {}) }];
       }
       if (platform === "youtube") {
         const id = youtubeId(parsed);
-        return [{ url: parsed.toString(), platform, label, category: id ? "player" : "link", ...(id ? { embedUrl: `https://www.youtube.com/embed/${encodeURIComponent(id)}` } : {}) }];
+        return [{ url: parsed.toString(), platform, label, category: id ? "player" : "link", ...(artworkUrl ? { artworkUrl } : {}), ...(id ? { embedUrl: `https://www.youtube.com/embed/${encodeURIComponent(id)}` } : {}) }];
       }
       if (platform === "soundcloud") {
-        return [{ url: parsed.toString(), platform, label, category: "player", embedUrl: `https://w.soundcloud.com/player/?url=${encodeURIComponent(parsed.toString())}&color=%23e10600&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&visual=false` }];
+        return [{ url: parsed.toString(), platform, label, category: "player", ...(artworkUrl ? { artworkUrl } : {}), embedUrl: `https://w.soundcloud.com/player/?url=${encodeURIComponent(parsed.toString())}&color=%23e10600&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&visual=false` }];
       }
       const category = ["instagram", "tiktok", "twitter", "facebook"].includes(platform) ? "social" : "link";
-      return [{ url: parsed.toString(), platform, label, category }];
+      return [{ url: parsed.toString(), platform, label, category, ...(artworkUrl ? { artworkUrl } : {}) }];
     } catch {
       return [];
     }

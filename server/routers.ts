@@ -2995,7 +2995,7 @@ export const appRouter = router({
         artistName: z.string().trim().max(256).default(""),
         catalogLinks: z.preprocess(
           value => typeof value === "string" ? parsePastedArticleLinks(value) : value,
-          z.array(z.object({ url: z.string().trim().url(), label: z.string().trim().max(80).optional() })).max(48).default([]),
+          z.array(z.object({ url: z.string().trim().url(), label: z.string().trim().max(80).optional(), artworkUrl: z.string().trim().url().max(512).optional() })).max(48).default([]),
         ),
         title: z.string().trim().min(1).max(512),
         caption: z.string().trim().max(10000).default(""),
